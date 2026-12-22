@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eorzea Mount Ledger</title>
+<meta name="claude:search" content="A personal tracker for Final Fantasy XIV Extreme trial mounts. Tick off mounts, count totems per trial, log farming runs and see completion by expansion. Dark navy and soft gold fantasy journal look, like a collection log or farming companion.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Mulish:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="css/app.css">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b1020">
+<link rel="icon" type="image/png" href="app-icons/icon-192.png">
+<link rel="apple-touch-icon" href="app-icons/icon-192.png">
+</head>
+<body>
+<div class="shell">
+  <aside class="side">
+    <a class="brand" href="#dashboard">
+      <svg class="crest" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3 42 12v12c0 11-8 18-18 21C14 42 6 35 6 24V12z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M24 11l3.5 8.5L36 23l-8.5 3.5L24 35l-3.5-8.5L12 23l8.5-3.5z" fill="currentColor"/></svg>
+      <span><b>Eorzea Mount Ledger</b><small>Every Trial. Every Totem. Every Mount.</small></span>
+    </a>
+    <nav class="nav" aria-label="Pages">
+      <a href="#dashboard" data-page="dashboard"><svg viewBox="0 0 24 24"><path d="M3 13h8V3H3zm10 8h8V11h-8zM3 21h8v-6H3zm10-18v6h8V3z"/></svg>Dashboard</a>
+      <a href="#collection" data-page="collection"><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z"/></svg>Mount Collection</a>
+      <a href="#farm" data-page="farm"><svg viewBox="0 0 24 24"><path d="M12 2 4 6v6c0 5 3.4 8.7 8 10 4.6-1.3 8-5 8-10V6zm0 5 1.6 3.4 3.4.4-2.5 2.4.6 3.6-3.1-1.7-3.1 1.7.6-3.6L7 10.8l3.4-.4z"/></svg>Trial Farm</a>
+      <a href="#stats" data-page="stats"><svg viewBox="0 0 24 24"><path d="M4 20V10h3v10zm6 0V4h3v16zm6 0v-7h3v7z"/></svg>Statistics</a>
+      <a href="#settings" data-page="settings"><svg viewBox="0 0 24 24"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-1.7-1L15 3.5h-4L10.7 6a7 7 0 0 0-1.7 1l-2.4-1-2 3.4L6.6 11a7.5 7.5 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 1.7 1l.3 2.5h4l.3-2.5a7 7 0 0 0 1.7-1l2.4 1 2-3.4zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>Settings</a>
+    </nav>
+    <p class="sync" id="sync">Saving in this browser</p>
+  </aside>
+
+  <main id="main">
+    <section class="page" id="page-dashboard" aria-labelledby="h-dash">
+      <header class="hero">
+        <div>
+          <h1 id="h-dash">Your collection</h1>
+          <p class="lede" id="dash-lede">Extreme trial mounts, A Realm Reborn to Dawntrail.</p>
+        </div>
+        <div class="ring" id="ring"></div>
+      </header>
+      <div class="stats" id="dash-stats"></div>
+      <div class="cols">
+        <section class="panel">
+          <h2>Your next mounts</h2>
+          <p class="hint">Not collected yet, closest to a totem purchase first.</p>
+          <ul class="mini" id="next"></ul>
+          <a class="more" href="#collection">See all mounts</a>
+        </section>
+        <section class="panel">
+          <h2>Recently collected</h2>
+          <ul class="mini" id="recent"></ul>
+        </section>
+      </div>
+      <section class="panel">
+        <h2>By expansion</h2>
+        <div class="bars" id="dash-exp"></div>
+      </section>
+    </section>
+
+    <section class="page" id="page-collection" aria-labelledby="h-col" hidden>
+      <header class="head">
+        <h1 id="h-col">Mount collection</h1>
+        <p class="lede" id="col-count"></p>
+      </header>
+      <div class="tools">
+        <label class="search"><span class="sr">Search</span>
+          <input type="search" id="q" placeholder="Search mount, trial or totem" autocomplete="off">
+        </label>
+        <div class="chips" role="group" aria-label="Status">
+          <button type="button" class="chip" data-status="all">All</button>
+          <button type="button" class="chip" data-status="collected">Collected</button>
+          <button type="button" class="chip" data-status="missing">Not collected</button>
+          <button type="button" class="chip" data-status="farm">Totems still needed</button>
+        </div>
+        <div class="selects">
+          <label><span>Expansion</span><select id="f-exp"></select></label>
+          <label><span>Trial</span><select id="f-trial"></select></label>
+          <label><span>Sort</span><select id="f-sort">
+            <option value="expansion">Expansion</option>
+            <option value="alpha">Alphabetical</option>
+            <option value="collected">Collected first</option>
+            <option value="missing">Not collected first</option>
+            <option value="high">Highest totem progress</option>
+            <option value="low">Lowest totem progress</option>
+          </select></label>
+          <button type="button" class="ghost" id="f-clear">Clear filters</button>
+        </div>
+      </div>
+      <div class="grid" id="grid"></div>
+      <p class="empty" id="grid-empty" hidden>No mounts match these filters.</p>
+    </section>
+
+    <section class="page" id="page-farm" aria-labelledby="h-farm" hidden>
+      <header class="head">
+        <h1 id="h-farm">Trial farm</h1>
+        <p class="lede">Log each clear, then type your totem count from the game. Runs never add totems unless you turn that on in Settings.</p>
+      </header>
+      <div class="chips" role="group" aria-label="Show">
+        <button type="button" class="chip" data-farm="all">All trials</button>
+        <button type="button" class="chip" data-farm="open">Mount still missing</button>
+      </div>
+      <div id="farm-list"></div>
+    </section>
+
+    <section class="page" id="page-stats" aria-labelledby="h-stats" hidden>
+      <header class="head">
+        <h1 id="h-stats">Collection insights</h1>
+        <p class="lede" id="stats-lede"></p>
+      </header>
+      <div class="stats" id="stats-cards"></div>
+      <div class="cols">
+        <section class="panel">
+          <h2>Completion by expansion</h2>
+          <div class="bars" id="stats-exp"></div>
+        </section>
+        <section class="panel">
+          <h2>Most totems still to earn</h2>
+          <p class="hint">Uncollected mounts you can buy, ranked by totems remaining.</p>
+          <div class="bars" id="stats-remain"></div>
+        </section>
+      </div>
+      <section class="panel">
+        <h2>Runs per trial</h2>
+        <div class="bars" id="stats-runs"></div>
+      </section>
+    </section>
+
+    <section class="page" id="page-settings" aria-labelledby="h-set" hidden>
+      <header class="head">
+        <h1 id="h-set">Settings</h1>
+      </header>
+      <section class="panel">
+        <h2>Logging runs</h2>
+        <label class="switch"><input type="checkbox" id="p-auto"><span>Add totems automatically when I log a run</span></label>
+        <label class="inline">Totems per run <input type="number" id="p-per" min="1" max="99" step="1" inputmode="numeric"></label>
+        <p class="hint">Off by default. When it is on, each logged run adds this many totems to that trial.</p>
+      </section>
+      <section class="panel">
+        <h2>Back up your ledger</h2>
+        <p class="hint" id="save-where">Your progress saves in this browser. Download a backup now and then so you never lose it.</p>
+        <div class="row">
+          <button type="button" class="btn" id="exp-dl">Download JSON</button>
+          <button type="button" class="btn ghost" id="exp-copy">Copy JSON</button>
+        </div>
+        <h3>Import a backup</h3>
+        <div class="row">
+          <label class="btn ghost file">Choose a JSON file<input type="file" id="imp-file" accept="application/json,.json"></label>
+        </div>
+        <label class="stackl"><span>Or paste the JSON here</span><textarea id="imp-text" rows="4" spellcheck="false"></textarea></label>
+        <div class="row"><button type="button" class="btn ghost" id="imp-go">Import pasted JSON</button></div>
+        <p class="msg" id="imp-msg" role="status"></p>
+      </section>
+      <section class="panel danger">
+        <h2>Reset</h2>
+        <p class="hint">Clears every collected mount, totem count, run and history entry.</p>
+        <button type="button" class="btn warn" id="reset">Reset all data</button>
+      </section>
+      <section class="panel">
+        <h2>About the data</h2>
+        <p class="hint" id="about"></p>
+      </section>
+    </section>
+  </main>
+</div>
+
+<dialog id="detail" aria-labelledby="d-title"><div id="detail-body"></div></dialog>
+<dialog id="confirm" aria-labelledby="c-title">
+  <form method="dialog" class="confirm">
+    <h2 id="c-title">Reset everything?</h2>
+    <p>This removes all collected mounts, totems, runs and history. Download a backup first if you might want it back.</p>
+    <div class="row end">
+      <button class="btn ghost" value="no">Cancel</button>
+      <button class="btn warn" value="yes" id="c-yes">Reset all data</button>
+    </div>
+  </form>
+</dialog>
+<div class="toast" id="toast" role="status" hidden><span id="toast-text"></span><button type="button" id="toast-undo">Undo</button></div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
